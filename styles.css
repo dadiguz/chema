@@ -137,6 +137,8 @@ h1 span {
 .preventa img { width: 100%; height: auto; }
 h2 { font-size: clamp(32px, 4.4vw, 46px); font-weight: 900; line-height: 1.02; letter-spacing: -.01em; }
 .lead { font-size: 21px; font-weight: 600; margin-top: 14px; }
+.redes { margin-top: 22px; font-size: 17px; font-weight: 600; }
+.redes a { color: inherit; font-weight: 900; text-underline-offset: 4px; }
 .donde { margin-top: 22px; font-size: 24px; font-weight: 900; font-stretch: 112%; line-height: 1.25; }
 
 /* Pie */
