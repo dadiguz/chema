@@ -55,6 +55,25 @@
   </div>
   </section>
 
+  <section class="reel">
+    <figure>
+      <div class="tele">
+        <div class="pantalla">
+          <video muted playsinline preload="none" poster="img/reel-poster.webp">
+            <source src="video/reel.mp4" type="video/mp4">
+          </video>
+        </div>
+        <img src="img/tele.png" alt="" width="512" height="599" loading="lazy">
+        <button type="button" class="perilla p1" data-accion="sonido" aria-label="Activar sonido"></button>
+        <button type="button" class="perilla p2" data-accion="completo" aria-label="Ver completo"></button>
+        <button type="button" class="rotulo p1" data-accion="sonido" tabindex="-1"><svg viewBox="0 0 46 24" width="46" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M43 7C31 2 16 5 5 15M5 15l11-1M5 15l3-10"/></svg><span class="txt-sonido">Sonido</span></button>
+        <button type="button" class="rotulo p2" data-accion="completo" tabindex="-1"><svg viewBox="0 0 46 24" width="46" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M43 7C31 2 16 5 5 15M5 15l11-1M5 15l3-10"/></svg><span>Ver completo</span></button>
+        <button type="button" class="play" aria-label="Reproducir video"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.500z"/></svg></button>
+      </div>
+      <figcaption>Video de <a href="https://www.instagram.com/reel/DgOp9VQS1nv/" target="_blank" rel="noopener">Chilango Radio</a></figcaption>
+    </figure>
+  </section>
+
   <section id="preventa" class="preventa"><div class="preventa-in">
     <figure>
       <img src="img/poster.webp" alt="Cartel de la preventa de Los Simpson con Ñ con Chema Solari" width="1000" height="1200" loading="lazy">
@@ -122,6 +141,44 @@
     }), { rootMargin: '0px -75% 0px -25%' });
     tira.querySelectorAll('li').forEach((li) => fondo.observe(li));
   }
+
+  // Video dentro de la tele: clic para reproducir o pausar; "Ver completo" lo abre a pantalla completa.
+  const video = document.querySelector('.tele video');
+  const play = document.querySelector('.tele .play');
+  let pausadoAMano = false;
+  const conSonido = (si) => {
+    video.muted = !si;
+    document.querySelector('.txt-sonido').textContent = si ? 'Silenciar' : 'Sonido';
+    document.querySelector('.perilla.p1').setAttribute('aria-label', si ? 'Quitar sonido' : 'Activar sonido');
+  };
+  const alternar = () => {
+    if (video.paused) { pausadoAMano = false; video.play(); }
+    else if (video.muted) conSonido(true);   // el primer clic le pone sonido
+    else { pausadoAMano = true; video.pause(); }
+  };
+  play.addEventListener('click', alternar);
+  video.addEventListener('click', alternar);
+  // Las perillas de la tele: la de arriba es el sonido, la de abajo abre el video completo.
+  document.querySelectorAll('[data-accion="sonido"]').forEach((b) => b.addEventListener('click', () => {
+    conSonido(video.muted);
+    if (video.paused) { pausadoAMano = false; video.play(); }
+  }));
+
+  // Se reproduce solo (sin sonido, como exigen los navegadores) al entrar en pantalla y se pausa al salir.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!pausadoAMano) video.play().catch(() => {}); }
+      else video.pause();
+    }, { threshold: 0.5 }).observe(video);
+  }
+  video.addEventListener('play', () => { play.hidden = true; });
+  video.addEventListener('pause', () => { play.hidden = false; });
+  document.querySelectorAll('[data-accion="completo"]').forEach((b) => b.addEventListener('click', () => {
+    if (video.requestFullscreen) video.requestFullscreen();
+    else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    conSonido(true);
+    video.play();
+  }));
 
   // Flechas: avanzan una viñeta.
   document.querySelectorAll('.flechas button').forEach((b) => b.addEventListener('click', () => {

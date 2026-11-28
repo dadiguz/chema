@@ -75,6 +75,59 @@ h1 span {
 .flechas button:hover { background: #fff; transform: scale(1.08); }
 .flechas button:active { transform: scale(.94); }
 
+/* Video */
+.reel { background: #ebbb2f; padding: 70px 16px 0; }
+.reel figure { max-width: 660px; margin: 0 auto; }
+.tele { position: relative; width: 76%; aspect-ratio: 512 / 599; }
+.tele > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* el video va detrás de la tele y asoma por la pantalla */
+.pantalla { position: absolute; left: 8%; top: 36.6%; width: 75%; height: 47.6%; background: #0b0b0b; }
+/* efecto de tele de tubo: líneas de barrido, bordes oscuros, brillo del vidrio y un parpadeo leve */
+.pantalla::before, .pantalla::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.pantalla::before {
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / .26) 2px 4px);
+  mix-blend-mode: multiply; z-index: 1;
+}
+.pantalla::after {
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / .16) 0%, rgb(255 255 255 / 0) 32%),
+    radial-gradient(ellipse at center, rgb(0 0 0 / 0) 52%, rgb(0 0 0 / .6) 100%);
+  z-index: 2;
+}
+.pantalla video { filter: saturate(1.2) contrast(1.08); }
+@media (prefers-reduced-motion: no-preference) {
+  .pantalla::before { animation: barrido 9s linear infinite; }
+  .pantalla video { animation: parpadeo 4.5s steps(1) infinite; }
+}
+@keyframes barrido { to { background-position: 0 40px; } }
+@keyframes parpadeo { 0%, 100% { opacity: 1; } 47% { opacity: .93; } 49% { opacity: 1; } 82% { opacity: .96; } 84% { opacity: 1; } }
+/* más angosto que la pantalla para que el encuadre quede más alejado */
+.tele video {
+  display: block; width: 74%; height: 100%; margin: 0 auto;
+  object-fit: cover; object-position: 50% 34%; cursor: pointer;
+}
+.tele .play {
+  position: absolute; left: 45.5%; top: 60.4%; translate: -50% -50%;
+  width: 68px; height: 68px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--amarillo); color: var(--ink);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .35); transition: transform .15s ease;
+}
+.tele .play[hidden] { display: none; }
+.tele .play:hover { transform: scale(1.08); }
+/* perillas: botones invisibles sobre las de la tele, con su rótulo y flecha blanca al lado */
+.perilla, .rotulo { position: absolute; background: none; border: 0; padding: 0; cursor: pointer; }
+.p1 { top: 40.6%; } .p2 { top: 53.4%; }
+.perilla { left: 93.2%; width: 9.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; z-index: 3; transition: box-shadow .15s ease; }
+.perilla:hover, .perilla:focus-visible, .tele:has(.rotulo.p1:hover) .perilla.p1, .tele:has(.rotulo.p2:hover) .perilla.p2 { box-shadow: 0 0 0 4px #fff; outline: none; }
+.perilla:active { scale: .92; }
+.rotulo {
+  left: calc(100% + 4px); translate: 0 -50%; display: flex; align-items: center; gap: 7px;
+  color: #fff; font: italic 900 clamp(13px, 2.4vw, 19px)/1.05 "Archivo", sans-serif; text-align: left; white-space: nowrap;
+}
+.rotulo svg { flex: none; width: clamp(28px, 6vw, 46px); height: auto; }
+.reel figcaption { margin-top: 14px; font-size: 14px; font-weight: 600; }
+.reel figcaption a { color: inherit; text-underline-offset: 3px; }
+
 /* Preventa */
 .preventa { background: #ebbb2f;  }
 .preventa-in {
@@ -107,6 +160,8 @@ footer { padding: 30px 28px 34px; background: var(--ink); color: #9a9a9a; font-s
   /* una viñeta por pantalla */
   .vinetas img { width: 100vw; height: auto; }
   .preventa-in { grid-template-columns: 1fr; gap: 26px; padding: 44px 16px 54px; }
+  .tele { width: 70%; }
+  .rotulo { white-space: normal; max-width: 27vw; gap: 4px; }
   .preventa figure { max-width: 300px; }
   footer { padding: 26px 16px 30px; }
   .dallio { font-size: 12px; gap: 8px; }
