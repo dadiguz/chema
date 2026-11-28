@@ -92,7 +92,9 @@ footer { padding: 30px 28px 34px; background: var(--ink); color: #9a9a9a; font-s
 .dallio { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; opacity: .85; transition: opacity .15s ease; }
 .dallio:hover { opacity: 1; }
 .dallio img { width: auto; height: 28px; }
-.corda { width: auto; height: 24px; opacity: .9; }
+.corda { display: block; opacity: .85; transition: opacity .15s ease; }
+.corda:hover { opacity: 1; }
+.corda img { width: auto; height: 24px; }
 .nota { max-width: 1040px; margin: 22px auto 0; padding-top: 16px; border-top: 1px solid #2c2c2c; }
 
 @media (max-width: 700px) {
@@ -109,7 +111,7 @@ footer { padding: 30px 28px 34px; background: var(--ink); color: #9a9a9a; font-s
   footer { padding: 26px 16px 30px; }
   .dallio { font-size: 12px; gap: 8px; }
   .dallio img { height: 24px; }
-  .corda { height: 20px; }
+  .corda img { height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
