@@ -67,6 +67,7 @@
       <button type="button" data-dir="1" aria-label="Viñeta siguiente"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
     </div>
     </div>
+    <div class="puntos" aria-hidden="true"></div>
   </div>
   </section>
 
@@ -114,15 +115,18 @@
   const comic = document.querySelector('.comic');
   const tira = document.querySelector('.vinetas');
   const [atras, adelante] = document.querySelectorAll('.flechas button');
+  const movil = matchMedia('(max-width: 700px)');   // en celular la tira es un carrusel que se desliza con el dedo
   let recorrido = 0;
 
   // La sección mide lo que mide la tira: al bajar, la tira se desliza de lado.
   function medir() {
+    if (movil.matches) { recorrido = 0; comic.style.height = ''; tira.style.transform = ''; return; }
     recorrido = Math.max(0, tira.scrollWidth - document.documentElement.clientWidth);
     comic.style.height = `calc(100dvh + ${recorrido}px)`;
     mover();
   }
   function mover() {
+    if (movil.matches) return;
     const x = Math.min(recorrido, Math.max(0, -comic.getBoundingClientRect().top));
     tira.style.transform = `translate3d(${-x}px, 0, 0)`;
     atras.hidden = x < 8;
@@ -136,27 +140,48 @@
   }, { passive: true });
   addEventListener('resize', medir);
   addEventListener('load', medir);
+  movil.addEventListener('change', medir);
   medir();
 
   // Deslizar de lado (trackpad o dedo) también avanza.
   tira.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); scrollBy(0, e.deltaX); }
+    if (!movil.matches && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); scrollBy(0, e.deltaX); }
   }, { passive: false });
   let x0 = null, y0 = null, lado = null;
   tira.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; lado = null; }, { passive: true });
   tira.addEventListener('touchmove', (e) => {
+    if (movil.matches) return;
     const x = e.touches[0].clientX, y = e.touches[0].clientY;
     if (lado === null) lado = Math.abs(x - x0) > Math.abs(y - y0);
     if (lado) { e.preventDefault(); scrollBy(0, x0 - x); x0 = x; }
   }, { passive: false });
 
-  // El fondo toma el color de la viñeta que se está leyendo (la de la izquierda).
+  // Puntos del carrusel (solo se ven en celular): marcan en qué viñeta vas.
+  const vinetas = [...tira.querySelectorAll('li')];
+  const puntos = document.querySelector('.puntos');
+  vinetas.forEach(() => puntos.appendChild(document.createElement('span')));
+  // El fondo toma el color de la viñeta que se está leyendo, y su punto se enciende.
+  const marcar = (i) => {
+    document.body.style.setProperty('--bg', vinetas[i].dataset.bg);
+    [...puntos.children].forEach((p, n) => p.classList.toggle('on', n === i));
+  };
+  marcar(0);
   if ('IntersectionObserver' in window) {
     const fondo = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) document.body.style.setProperty('--bg', e.target.dataset.bg);
+      if (e.isIntersecting && !movil.matches) marcar(vinetas.indexOf(e.target));
     }), { rootMargin: '0px -75% 0px -25%' });
-    tira.querySelectorAll('li').forEach((li) => fondo.observe(li));
+    vinetas.forEach((li) => fondo.observe(li));
   }
+  // En celular la tira se desliza sola: la viñeta actual sale de cuánto se ha deslizado.
+  let pendienteTira = false;
+  tira.addEventListener('scroll', () => {
+    if (pendienteTira || !movil.matches) return;
+    pendienteTira = true;
+    requestAnimationFrame(() => {
+      pendienteTira = false;
+      marcar(Math.min(vinetas.length - 1, Math.round(tira.scrollLeft / vinetas[0].offsetWidth)));
+    });
+  }, { passive: true });
 
   // Video dentro de la tele: clic para reproducir o pausar; "Ver completo" lo abre a pantalla completa.
   const video = document.querySelector('.tele video');

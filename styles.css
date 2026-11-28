@@ -57,6 +57,7 @@ h1 span {
 }
 .vinetas li { flex: none; }
 .vinetas img { height: var(--alto); width: auto; }
+.puntos { display: none; }
 
 .marco { position: relative; }
 .flechas {
@@ -159,13 +160,31 @@ footer { padding: 30px 28px 34px; background: var(--ink); color: #9a9a9a; font-s
   .boton { text-align: center; font-size: 19px; }
   /* en celular se avanza con el dedo; las flechas taparían el dibujo */
   .flechas { display: none; }
-  /* una viñeta por pantalla */
+  /* carrusel: una viñeta por pantalla, se pasa con el dedo y se detiene en cada una */
+  .pin { position: static; height: auto; overflow: visible; }
+  .vinetas {
+    width: auto; overflow-x: auto; overflow-y: hidden; will-change: auto;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .vinetas::-webkit-scrollbar { display: none; }
+  .vinetas li { scroll-snap-align: start; scroll-snap-stop: always; }
   .vinetas img { width: 100vw; height: auto; }
-  .preventa-in { grid-template-columns: 1fr; gap: 26px; padding: 44px 16px 54px; }
-  .tele { width: 70%; }
-  .rotulo { white-space: normal; max-width: 27vw; gap: 4px; }
-  .preventa figure { max-width: 300px; }
-  footer { padding: 26px 16px 30px; }
+  .puntos { display: flex; justify-content: center; gap: 6px; padding: 14px 0 18px; }
+  .puntos span { width: 7px; height: 7px; border-radius: 50%; background: rgb(0 0 0 / .28); transition: background-color .2s ease, scale .2s ease; }
+  .puntos span.on { background: #fff; scale: 1.35; }
+
+  /* lo de abajo va centrado */
+  .reel { padding-top: 48px; }
+  .tele { width: 100%; max-width: 340px; margin: 0 auto 50px; }
+  .rotulo { left: 50%; top: calc(100% + 16px); white-space: nowrap; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+  .rotulo svg { display: none; }
+  .rotulo.p1 { translate: calc(-100% - 14px) 0; }
+  .rotulo.p2 { translate: 14px 0; }
+  .reel figcaption { text-align: center; }
+  .preventa-in { grid-template-columns: 1fr; gap: 26px; padding: 44px 16px 54px; text-align: center; }
+  .preventa figure { max-width: 300px; margin: 0 auto; }
+  footer { padding: 26px 16px 30px; text-align: center; }
+  .pie { flex-direction: column; gap: 18px; }
   .dallio { font-size: 12px; gap: 8px; }
   .dallio img { height: 24px; }
   .corda img { height: 20px; }
