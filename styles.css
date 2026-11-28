@@ -1,8 +1,6 @@
 /* Todo sale del cómic: sus colores planos y su línea negra. Sin adornos añadidos. */
 :root {
   --ink: #111; --amarillo: #ffd21f; --linea: 4px;
-  /* alto de viñeta: lo que quepa en pantalla bajo el título */
-  --alto: clamp(360px, calc(100dvh - 165px), 760px);
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -53,13 +51,13 @@ h1 span {
 .pin { position: sticky; top: 0; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; }
 .vinetas {
   list-style: none; padding: 0;
-  display: flex; width: max-content; will-change: transform;
+  display: flex; width: max-content; height: 100%; will-change: transform;
 }
 .vinetas li { flex: none; }
-.vinetas img { height: var(--alto); width: auto; }
+.vinetas img { height: 100%; width: auto; }
 .puntos { display: none; }
 
-.marco { position: relative; }
+.marco { position: relative; flex: 1; min-height: 0; }  /* la tira ocupa todo el alto que deja el encabezado */
 .flechas {
   position: absolute; inset: 0; pointer-events: none;
   display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
@@ -168,6 +166,8 @@ footer { padding: 30px 28px 34px; background: var(--ink); color: #9a9a9a; font-s
   }
   .vinetas::-webkit-scrollbar { display: none; }
   .vinetas li { scroll-snap-align: start; scroll-snap-stop: always; }
+  .marco { flex: none; }
+  .vinetas { height: auto; }
   .vinetas img { width: 100vw; height: auto; }
   .puntos { display: flex; justify-content: center; gap: 6px; padding: 14px 0 18px; }
   .puntos span { width: 7px; height: 7px; border-radius: 50%; background: rgb(0 0 0 / .28); transition: background-color .2s ease, scale .2s ease; }
